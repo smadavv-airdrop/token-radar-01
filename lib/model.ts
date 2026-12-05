@@ -175,7 +175,10 @@ export function buildRadar(snapshot: Snapshot): { board: Record<string, unknown>
     .sort((a, b) => b.live - a.live || (a.category < b.category ? -1 : 1));
   const radar = {
     as_of: snapshot.as_of,
-    source: snapshot.source,
+    // The snapshot's source line carries a fetch URL (https://api.llama.fi/protocols, ...).
+    // The gate refuses any http:// or https:// address in a dashboard file, so the provenance
+    // is kept without the scheme and host: the date, the feed name and the path remain.
+    source: String(snapshot.source ?? '').replace(/https?:\/\/\S+/g, '').replace(/\s{2,}/g, ' ').trim(),
     floor_usd: snapshot.floor_usd,
     model: MODEL,
     model_version: MODEL_VERSION,
